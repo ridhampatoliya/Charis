@@ -2,6 +2,12 @@
 
 AI-powered resume tailoring for LinkedIn job posts — fast, focused, and ATS-friendly.
 
+<p align="center">
+  <img src="assets/demo.gif" alt="Charis demo: capture a LinkedIn job, pick a mode, download a tailored resume" width="720" />
+</p>
+
+<p align="center"><sub><a href="assets/demo.mp4">Full-quality video</a></sub></p>
+
 ## Why Charis
 
 Charis helps you align your resume with a specific job description without inventing facts. You get a tailored version that stays faithful to your experience while improving relevance, clarity, and keyword alignment.
@@ -13,6 +19,31 @@ Charis helps you align your resume with a specific job description without inven
 - Optional refinement actions (e.g., shorten bullets, ATS keyword boost, relevance reordering)
 - Keeps output ATS-safe (no tables/graphics)
 - Exports to PDF (and DOCX for supported templates)
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Resume PDF / DOCX] -->|pdf.js / docx parse| B[Raw text + metrics<br/>word count, pages]
+    C[LinkedIn job page] -->|content script| D[Title, company,<br/>description]
+    B --> E[Mode prompt<br/>Steady / Aggressive / Wizard<br/>+ preservation rules]
+    D --> E
+    E -->|OpenAI, structured JSON| F[Schema validation]
+    F --> G[Changes made +<br/>gaps to review]
+    F --> H[Template render<br/>PDF / DOCX]
+```
+
+- **Content script** (`content/content.js`): reads the job title, company and description from the active LinkedIn job page.
+- **Parser** (`lib/parser.js`): extracts text from PDF or DOCX locally in the browser.
+- **Tailor** (`lib/tailor.js`): mode-specific system prompts share one set of *preservation rules* (no new employers, dates, tools or metrics). The model must return resume JSON in a fixed schema.
+- **Schema** (`lib/schema.js`): validates the model output before anything is rendered and rejects malformed or incomplete results.
+- **Render** (`lib/pdfgen.js`): ATS-safe templates with no tables or graphics.
+
+## Install
+
+1. Clone this repo.
+2. Open `chrome://extensions` and turn on **Developer mode**.
+3. Click **Load unpacked** and select the repo folder.
 
 ## Setup (API key)
 
