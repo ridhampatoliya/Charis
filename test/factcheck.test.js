@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { findUnsupportedFacts, findDroppedCompanies, extractNumbers } from '../lib/factcheck.js';
+import { findUnsupportedFacts, findDroppedCompanies, extractNumbers, experienceSpanYears } from '../lib/factcheck.js';
 import { ORIGINAL_TEXT, validTailored } from './fixtures/resume.js';
 
 test('faithful rewrite has no unsupported facts', () => {
@@ -58,4 +58,29 @@ test('detects dropped job entries', () => {
 
 test('extractNumbers skips bare years', () => {
   assert.deepEqual(extractNumbers('In 2021 grew revenue 35% to $2.5M across 1,200 SKUs, 3x faster'), ['35%', '$2.5M', '1,200', '3x']);
+});
+
+const NOW = { now: new Date('2026-12-27') };
+
+test('experience span runs from earliest range start to Present', () => {
+  // Jun 2018 - Present, as of 2026 -> 8 years; education years are not ranges.
+  assert.equal(experienceSpanYears(ORIGINAL_TEXT, NOW.now), 8);
+});
+
+test('allows years-of-experience claims supported by dates', () => {
+  const t = validTailored();
+  t.summary = 'Analyst with 6+ years of forecasting and 8 years in data.';
+  assert.deepEqual(findUnsupportedFacts(ORIGINAL_TEXT, t, NOW), []);
+});
+
+test('flags years-of-experience claims longer than the dates support', () => {
+  const t = validTailored();
+  t.summary = 'Analyst with 12+ years of forecasting experience.';
+  assert.deepEqual(findUnsupportedFacts(ORIGINAL_TEXT, t, NOW).map((i) => i.value), ['12+']);
+});
+
+test('a bare unsupported number is still flagged', () => {
+  const t = validTailored();
+  t.summary = 'Analyst who managed 7+ direct reports.';
+  assert.deepEqual(findUnsupportedFacts(ORIGINAL_TEXT, t, NOW).map((i) => i.value), ['7+']);
 });
