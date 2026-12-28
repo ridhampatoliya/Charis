@@ -1,0 +1,22 @@
+{
+  "name": "charis",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "AI-powered resume tailoring for LinkedIn job posts.",
+  "license": "SEE LICENSE IN LICENSE",
+  "scripts": {
+    "build": "esbuild popup/main.js --bundle --format=iife --outfile=${OUTFILE:-popup/popup.bundle.js} && cp node_modules/pdfjs-dist/build/pdf.worker.mjs lib/pdf.worker.mjs",
+    "eval": "node eval/run.js",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "dependencies": {
+    "docx": "^9.5.0",
+    "jspdf": "4.1.0",
+    "mammoth": "^1.9.0",
+    "pdfjs-dist": "4.10.38"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}
