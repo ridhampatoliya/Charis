@@ -47,6 +47,8 @@ test('every mode prompt carries the no-fabrication rules', async () => {
     const system = body.messages[0].content;
     assert.match(system, /Do NOT fabricate/);
     assert.match(system, /Keep ALL job entries/);
+    assert.match(system, /belong ONLY in "alignmentGaps"/);
+    assert.match(system, /"skills" may contain ONLY skills, tools, and methods named in the original resume/);
   }
   const temps = calls.map((c) => c.body.temperature);
   assert.ok(temps[0] < temps[1] && temps[1] < temps[2], 'temperature rises with boldness');
