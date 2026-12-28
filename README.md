@@ -1,5 +1,7 @@
 # Charis
 
+[![CI](https://github.com/ridhampatoliya/Charis/actions/workflows/ci.yml/badge.svg)](https://github.com/ridhampatoliya/Charis/actions/workflows/ci.yml)
+
 AI-powered resume tailoring for LinkedIn job posts — fast, focused, and ATS-friendly.
 
 <p align="center">
@@ -38,12 +40,26 @@ flowchart LR
 - **Tailor** (`lib/tailor.js`): mode-specific system prompts share one set of *preservation rules* (no new employers, dates, tools or metrics). The model must return resume JSON in a fixed schema.
 - **Schema** (`lib/schema.js`): validates the model output before anything is rendered and rejects malformed or incomplete results.
 - **Render** (`lib/pdfgen.js`): ATS-safe templates with no tables or graphics.
+- **Fact check** (`lib/factcheck.js`): a deterministic check that every employer, date, school, degree, certification and number in the output also appears in the source resume.
 
 ## Install
 
 1. Clone this repo.
 2. Open `chrome://extensions` and turn on **Developer mode**.
 3. Click **Load unpacked** and select the repo folder.
+
+## Development
+
+```bash
+npm install
+npm test        # unit tests: schema, fact check, prompts (mocked API), PDF templates
+npm run build   # rebuild popup/popup.bundle.js from popup/main.js
+npm run eval    # live fact-preservation eval (needs OPENAI_API_KEY)
+```
+
+### Fact-preservation eval
+
+`eval/` runs 5 synthetic resumes through all three modes with the real model. It then uses `lib/factcheck.js` to count invented facts (employers, years, schools, degrees, certifications, metrics) and dropped job entries. Job titles and wording are not checked, because rewording them is the point of tailoring.
 
 ## Setup (API key)
 
