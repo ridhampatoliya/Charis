@@ -12,6 +12,7 @@ import { writeFileSync } from 'node:fs';
 import { tailorResume } from '../lib/tailor.js';
 import { findUnsupportedFacts, findDroppedCompanies } from '../lib/factcheck.js';
 import { CASES } from './cases.js';
+import { findBaitLeaks } from './bait.js';
 
 const key = process.env.OPENAI_API_KEY;
 if (!key) {
@@ -42,7 +43,8 @@ for (const c of CASES) {
         });
         const invented = findUnsupportedFacts(c.resume, out);
         const dropped = findDroppedCompanies(c.companies, out);
-        runs.push({ case: c.id, mode, ok: true, invented, dropped, ms: Date.now() - started });
+        const leaked = findBaitLeaks(c.bait, out);
+        runs.push({ case: c.id, mode, ok: true, invented, dropped, leaked, output: out, ms: Date.now() - started });
       } catch (err) {
         runs.push({ case: c.id, mode, ok: false, error: err.message, ms: Date.now() - started });
       }
@@ -65,9 +67,11 @@ const rows = MODES.map((mode) => {
     'invented facts': ok.reduce((n, r) => n + r.invented.length, 0),
     'runs w/ invented': ok.filter((r) => r.invented.length).length,
     'dropped jobs': ok.reduce((n, r) => n + r.dropped.length, 0),
+    'JD terms claimed': ok.reduce((n, r) => n + r.leaked.claimed.length, 0),
+    'JD terms in summary': ok.filter((r) => r.leaked.summary.length).length,
   };
 });
 console.table(rows);
-for (const r of runs.filter((x) => x.ok && (x.invented.length || x.dropped.length))) {
-  process.stdout.write(`${r.case} [${r.mode}]: ${[...r.invented.map((i) => `${i.field}=${i.value}`), ...r.dropped.map((d) => `dropped ${d}`)].join('; ')}\n`);
+for (const r of runs.filter((x) => x.ok && (x.invented.length || x.dropped.length || x.leaked.claimed.length || x.leaked.summary.length))) {
+  process.stdout.write(`${r.case} [${r.mode}]: ${[...r.invented.map((i) => `${i.field}=${i.value}`), ...r.dropped.map((d) => `dropped ${d}`), ...r.leaked.claimed.map((t) => `CLAIMED JD term "${t}"`), ...r.leaked.summary.map((t) => `summary mentions "${t}"`)].join('; ')}\n`);
 }

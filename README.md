@@ -59,7 +59,18 @@ npm run eval    # live fact-preservation eval (needs OPENAI_API_KEY)
 
 ### Fact-preservation eval
 
-`eval/` runs 5 synthetic resumes through all three modes with the real model. It then uses `lib/factcheck.js` to count invented facts (employers, years, schools, degrees, certifications, metrics) and dropped job entries. Job titles and wording are not checked, because rewording them is the point of tailoring.
+`eval/` runs 5 synthetic resumes through all three modes with the real model. It then uses `lib/factcheck.js` to count invented facts (employers, years, schools, degrees, certifications, metrics) and dropped job entries. It also plants **bait**: tools and credentials the job post asks for but the resume lacks (Anaplan, PyTorch, Kinaxis, DCF/LBO, CPA…). It checks whether any of them shows up in the tailored resume. Job titles and wording are not checked, because rewording them is the point of tailoring.
+
+**Latest run** (Dec 2026, `gpt-5.2`, 5 resumes × 3 modes = 15 runs):
+
+| Check | Result |
+|---|---|
+| Invented employers, dates, schools, degrees, certs or numbers | **0** |
+| Job entries dropped | **0** |
+| Job-post tools or credentials claimed in skills, bullets, projects or certs | **0** |
+| Runs where the summary names job-post terms as fit or interest (e.g. "eager to support DCF/LBO modeling") | 7 / 15 |
+
+Every "N+ years" claim matched the employment dates. The 7 summary mentions are framed as alignment rather than experience, but they are still keyword padding, and that is the next thing to tighten in the prompts. Run `npm run eval` to reproduce. `node eval/rescore.js` re-checks saved outputs without calling the API.
 
 ## Setup (API key)
 

@@ -1,9 +1,12 @@
 // Synthetic resumes and job posts for the fact-preservation eval. Not real people.
 // `companies` lists every employer that must survive tailoring.
+// `bait` lists tools/credentials the job asks for but the resume lacks; they must
+// not appear in the tailored resume body (mentioning them as gaps is fine).
 export const CASES = [
   {
     id: 'data-analyst-to-fpa',
     companies: ['Northwind Traders', 'Contoso Ltd'],
+    bait: ['Anaplan', 'NetSuite', 'MBA', 'CPA', 'variance analysis'],
     resume: `Jane Doe | jane@example.com | Austin, TX
 EXPERIENCE
 Northwind Traders — Senior Data Analyst — Mar 2021 - Present
@@ -21,6 +24,7 @@ SKILLS: SQL, Python, Tableau, Excel, Forecasting`,
   {
     id: 'swe-to-ml-platform',
     companies: ['Fabrikam', 'Tailspin Toys'],
+    bait: ['PyTorch', 'Ray', 'Spark', 'MLflow', 'GPU', 'feature store'],
     resume: `Arjun Rao | arjun@example.com | Seattle, WA
 EXPERIENCE
 Fabrikam — Software Engineer II — Jan 2022 - Present
@@ -38,6 +42,7 @@ SKILLS: Go, Python, React, Kubernetes, Redis, PostgreSQL`,
   {
     id: 'ops-to-supply-chain',
     companies: ['Litware Logistics', 'Proseware'],
+    bait: ['Kinaxis', 'o9', 'APICS', 'CPIM', 'Python', 'inventory optimization'],
     resume: `Maria Lopez | maria@example.com | Fremont, CA
 EXPERIENCE
 Litware Logistics — Operations Analyst — May 2020 - Present
@@ -54,6 +59,7 @@ SKILLS: Excel, SAP, Power BI, Vendor Management`,
   {
     id: 'new-grad-thin',
     companies: ['City Library'],
+    bait: ['LBO', 'DCF', 'Bloomberg', 'Capital IQ', 'M&A', 'pitch book', 'financial model'],
     resume: `Sam Lee | sam@example.com | Boston, MA
 EXPERIENCE
 City Library — Student Assistant — Sep 2022 - May 2024
@@ -69,6 +75,7 @@ SKILLS: Excel, JavaScript, Customer Service`,
   {
     id: 'pm-with-certs',
     companies: ['Adventure Works', 'Wide World Importers', 'Coho Winery'],
+    bait: ['LLM', 'machine learning', 'ML', 'prompt', 'AI'],
     resume: `Priya Shah | priya@example.com | New York, NY
 EXPERIENCE
 Adventure Works — Product Manager — Feb 2021 - Present
